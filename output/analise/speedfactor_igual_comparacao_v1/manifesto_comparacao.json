@@ -1,0 +1,35 @@
+{
+  "scope": "EXPLORATORIO_POS_BANCA",
+  "runs": 630,
+  "incomplete_runs": [
+    {
+      "seed": 1027,
+      "demand_vehicles": 625,
+      "scenario": "MIX_C",
+      "running_end": 129,
+      "completed_count_0_1800": 496,
+      "observed_duration_mean_s": 350.15856,
+      "observed_waiting_mean_s": 266.03344,
+      "completed_only_travel_mean_s": 99.84596774193548,
+      "halting_end": 129
+    }
+  ],
+  "ref_runs": 90,
+  "ref_checks": 1350,
+  "emergency_braking_official": 120,
+  "emergency_braking_variant": 117,
+  "official_csv_sha256": "6494e415f8e37cdbe06c1c68dd7fef6c08f6c52773e461441ffe07b935cd0701",
+  "snapshot_hashes": {
+    "nereu_ramos.net.xml": "68c63473c39b36cfa967414ffb3b79ac6300508d9ee4b41e4d083060fd5739ef",
+    "demanda_v2.json": "c469496227dc2faa12fe8bbf683231ed78566f071f313e00bce59676ba90cbd6",
+    "perfis_final.add.xml": "ffad0c86f2d46e0cd10ac3b064ec1a631edd66bca33af9bfd7dd07ae2beb0379",
+    "gerar_demanda_v2.py": "8e06da26605999eb268117cd8f2ff0652279404dc25c9ca2a5d3669e8303fa8f",
+    "atribuir_perfis.py": "878b67958d4aa343ad84d952f5c47b6c68f42718dc7a397ec33e371f2e96fc10"
+  },
+  "notes": [
+    "Todas as 630 execucoes preservadas. Viagem/velocidade/espera completas: pares com conclusao integral; n explicitado.",
+    "Duracao e espera observadas ate chegada ou horizonte: todas as seeds; duracao censurada e limite inferior da duracao final, nao media de viagens completas.",
+    "Filas, vazao, atendimento e frenagens: todas as 30 seeds por grupo. Sem imputacao ou testes inferenciais.",
+    "REF conferido nos indicadores selecionados; nao e verificacao de identidade de todos os XMLs."
+  ]
+}
