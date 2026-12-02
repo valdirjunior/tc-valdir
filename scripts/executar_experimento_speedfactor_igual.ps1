@@ -67,10 +67,39 @@ foreach ($par in @(
         throw "Configuracao atual diverge do snapshot oficial: $($par[0])"
     }
 }
-$original = Get-Content ".\config\perfis\perfis_final.add.xml" -Raw
-$variante = Get-Content $perfis -Raw
-$esperado = $original.Replace('speedFactor="0.90"', 'speedFactor="1.00"').Replace('speedFactor="1.10"', 'speedFactor="1.00"').Replace('PERFIS OFICIAIS - EXPERIMENTO FINAL', 'PERFIS EXPLORATORIOS - SPEEDFACTOR COMUM (POS-BANCA)')
-if ($variante.Trim() -ne $esperado.Trim()) { throw "Variante difere da alteracao autorizada" }
+# Compara a estrutura e os atributos, sem depender de BOM, CRLF ou comentarios.
+[xml]$original = Get-Content -LiteralPath ".\config\perfis\perfis_final.add.xml" -Raw
+[xml]$variante = Get-Content -LiteralPath $perfis -Raw
+$origTypes = $original.SelectNodes("/additional/vType")
+$novoTypes = $variante.SelectNodes("/additional/vType")
+if ($original.DocumentElement.Name -cne "additional" -or $variante.DocumentElement.Name -cne "additional" -or
+    $origTypes.Count -ne 3 -or $novoTypes.Count -ne 3 -or
+    $original.SelectNodes("/additional/*").Count -ne 3 -or
+    $variante.SelectNodes("/additional/*").Count -ne 3 -or
+    $original.DocumentElement.Attributes.Count -ne 0 -or $variante.DocumentElement.Attributes.Count -ne 0) {
+    throw "Estrutura dos XMLs de perfis inesperada"
+}
+for ($i = 0; $i -lt $origTypes.Count; $i++) {
+    $a = $origTypes.Item($i)
+    $b = $novoTypes.Item($i)
+    $id = $a.GetAttribute("id")
+    if ($id -cne $b.GetAttribute("id") -or $a.Attributes.Count -ne $b.Attributes.Count -or
+        $a.SelectNodes("*").Count -ne 0 -or $b.SelectNodes("*").Count -ne 0 -or
+        -not [string]::IsNullOrWhiteSpace($a.InnerText) -or -not [string]::IsNullOrWhiteSpace($b.InnerText)) {
+        throw "Estrutura do perfil diverge: $id"
+    }
+    foreach ($attr in $a.Attributes) {
+        $valor = $attr.Value
+        if ($attr.Name -ceq "speedFactor") { $valor = "1.00" }
+        if (-not $b.HasAttribute($attr.Name) -or $b.GetAttribute($attr.Name) -cne $valor) {
+            throw "Atributo inesperado no perfil ${id}: $($attr.Name)"
+        }
+    }
+    if ($b.GetAttribute("speedFactor") -cne "1.00") {
+        throw "speedFactor incorreto no perfil $id"
+    }
+}
+Write-Host "Perfis verificados: somente speedFactor foi igualado."
 $versao = (sumo --version | Out-String)
 if ($LASTEXITCODE -ne 0 -or $versao -notmatch 'Eclipse SUMO sumo 1\.27\.1\b') { throw "Use SUMO 1.27.1, como na coleta oficial" }
 foreach ($s in $Seeds) {
